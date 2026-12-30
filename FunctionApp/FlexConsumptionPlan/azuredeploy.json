@@ -226,6 +226,41 @@
         "description": "True if alert generation is required, False if this indicator shouldn't generate an alert."
       }
     },
+    "EnableSuspiciousIOCWriteback": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "If false, IOCs that are not malicious are not written to Defender. Malicious IOCs are unaffected."
+      }
+    },
+    "SuspiciousIOCTypes": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional. Suspicious IOC types to write: sha256, ipv4, domain (comma separated). Empty means all."
+      }
+    },
+    "SuspiciousIOCSampleVerdicts": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional. Write suspicious IOCs only from samples with these verdicts: malicious, suspicious, clean. Empty means all."
+      }
+    },
+    "SuspiciousIOCMinVTIScore": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional. Write suspicious IOCs only from samples with at least this VTI score (0-100). Empty means no minimum."
+      }
+    },
+    "SuppressSuspiciousIOCAlerts": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "If true, suspicious IOCs are written with action Allowed and no alert. Warning: Allowed also stops Defender from blocking them."
+      }
+    },
     "AddAlertIdTags": {
       "type": "bool",
       "defaultValue": true,
@@ -483,6 +518,26 @@
             {
               "name": "DefenderIndicatorAlert",
               "value": "[parameters('DefenderIndicatorAlert')]"
+            },
+            {
+              "name": "EnableSuspiciousIOCWriteback",
+              "value": "[parameters('EnableSuspiciousIOCWriteback')]"
+            },
+            {
+              "name": "SuspiciousIOCTypes",
+              "value": "[parameters('SuspiciousIOCTypes')]"
+            },
+            {
+              "name": "SuspiciousIOCSampleVerdicts",
+              "value": "[parameters('SuspiciousIOCSampleVerdicts')]"
+            },
+            {
+              "name": "SuspiciousIOCMinVTIScore",
+              "value": "[parameters('SuspiciousIOCMinVTIScore')]"
+            },
+            {
+              "name": "SuppressSuspiciousIOCAlerts",
+              "value": "[parameters('SuppressSuspiciousIOCAlerts')]"
             },
             {
               "name": "AddTagsToIncident",

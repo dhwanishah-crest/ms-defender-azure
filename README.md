@@ -1,6 +1,6 @@
 # Microsoft Defender for Endpoint Azure Connector for VMRay Advanced Malware Sandbox
 
-**Latest Version:** 1.1.3 - **Release Date: 20/08/2026** 
+**Latest Version:** 1.2.0 - **Release Date: 30/12/2026** 
 
 ## Table of Contents
 - [Overview](#overview)
@@ -232,8 +232,46 @@ In the VMRay Console, create a Connector API key:
 | Add AlertId Tags |If true, Alert ID will be added as tags to VMRay submissions. This cannot be used before VMRay platform release 2026.2 as special character in tags are not supported before that.         |
 | Fetch Quarantined Files| If true, quarantined files will be pulled from host machine and uploaded to VMRay for analysis. If false, only URLs from AV alerts and files linked to EDR alerts are collected          |
 | Filter Alert Title With | If set, only alerts whose title contains one of these values will be processed. Provide comma-separated values, e.g. `vmray, vmray to analyze`.          |
+| Enable Suspicious IOC Writeback | If false, IOCs that are not malicious are not written to Defender. Default true. |
+| Suspicious IOC Types | Optional filter: `sha256`, `ipv4`, `domain`. |
+| Suspicious IOC Sample Verdicts | Optional filter on the verdict of the sample the IOC came from: `malicious`, `suspicious`, `clean`. |
+| Suspicious IOC Min VTI Score | Optional filter: minimum VTI score (0-100) of the sample the IOC came from. |
+| Suppress Suspicious IOC Alerts | If true, suspicious IOCs are written without alerts, using the action `Allowed`. Default false. |
 	
 > Once you enter the values, please click on `Review + create` button.
+
+### Suspicious IOC writeback
+
+These settings apply to every IOC that VMRay does not rate as malicious. Malicious IOC writeback is
+not affected by any of them. Suspicious IOCs are only written when `Vmray Sample Verdict` includes
+`Suspicious`.
+
+| Goal | App settings |
+|---|---|
+| Write nothing suspicious | `EnableSuspiciousIOCWriteback=False` |
+| Only IP addresses and domains | `SuspiciousIOCTypes=ipv4,domain` |
+| Only from samples rated malicious | `SuspiciousIOCSampleVerdicts=malicious` |
+| Only from samples with a VTI score of 70 or more | `SuspiciousIOCMinVTIScore=70` |
+| Visible in Defender without alerts | `SuppressSuspiciousIOCAlerts=True` |
+
+- Filters are combined: an IOC must pass all of them.
+- VMRay provides no severity or confidence value per IOC in the data the connector reads. The verdict
+  and VTI score filters therefore use the values of the sample the IOC came from.
+- Unknown values in a filter are reported in the logs and never widen it. An unreadable VTI score
+  stops all suspicious writeback.
+- Indicator types written by this connector are `sha256`, `ipv4` and `domain`. URLs are not written.
+- The settings do not change or remove indicators that already exist in Defender.
+
+#### Limitation: alerts for suspicious indicators
+
+Defender requires alert generation for indicators with the action `Audit`
+([Microsoft documentation](https://learn.microsoft.com/en-us/defender-endpoint/api/post-ti-indicator)),
+so `Audit` indicators raise alerts even when `DefenderIndicatorAlert` is false. The only action that
+keeps an indicator visible without alerts is `Allowed`, which `SuppressSuspiciousIOCAlerts=True` uses.
+
+> **Warning:** an `Allowed` indicator tells Defender to permit that file, IP address or domain, so
+> Defender will not block it. Enable this only if that is acceptable for suspicious IOCs. If VMRay
+> later rates the same value as malicious, the connector replaces the `Allowed` indicator it created.
 
 ### Storage Account Keys
 
@@ -467,6 +505,7 @@ In the VMRay Console, create a Connector API key:
 
 | Version        | Release Date | Release Notes
 |:---------------|:-------------|:---------------- |
+| 1.2.0          | `30-12-2026` | <ul><li>Improvement: Suspicious IOC writeback can be turned off, filtered by IOC type, sample verdict and VTI score, or written without alerts.</li><li>Bug fix: the threat name is sanitized before it is passed to the live response script.</li></ul> |
 | 1.1.3          | `20-08-2026` | <ul><li>Quarantined files are now uploaded to Azure Storage in their original encrypted form and decrypted server-side in the Function App, instead of being restored to a temporary folder on the endpoint. No Defender exclusion path is required for this anymore.</li><li>Fixed Logic App (Standard plan) deployment failure caused by a static access policy name colliding with its parent connection.</li><li>Updated the Logic App template's Node version.</li><li>Added an automated deployment option: the interactive PowerShell script `Scripts/Deploy-VMRayDefenderConnector.ps1` deploys the App Registration, Function App and Logic App end-to-end, as an alternative to the manual Azure Portal steps. See [docs/AUTOMATED-DEPLOYMENT.md](docs/AUTOMATED-DEPLOYMENT.md) for the full guide.</li></ul> |
 | 1.1.2          | `04-05-2026` | <ul><li>Improvement: Added option to also append VMRay enrichment comments to the parent Defender incident (controlled by `Add Comments To Incident`). Includes per-incident dedup to avoid repeated posts across multiple alerts of the same incident.</li></ul> |
 | 1.1.1          | `27-02-2026` | <ul><li>URLs are submitted faster.</li><li>Filter per alert title.</li><li>Setting to disable querying quarantine file.</li></ul> |
