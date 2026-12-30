@@ -109,8 +109,8 @@ param(
   [string]$PlaybookName = "SubmitDefenderAlertsToVMRay",
 
   # ARM template sources (override for dev/offline)
-  [string]$FlexTemplateUri            = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/FunctionApp/FlexConsumptionPlan/azuredeploy.json",
-  [string]$PremiumTemplateUri         = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/FunctionApp/PremiumPlan/azuredeploy.json",
+  [string]$FlexTemplateUri            = "https://raw.githubusercontent.com/dhwanishah-crest/ms-defender-azure/refs/heads/test/item2-suspicious-ioc-writeback/FunctionApp/FlexConsumptionPlan/azuredeploy.json",
+  [string]$PremiumTemplateUri         = "https://raw.githubusercontent.com/dhwanishah-crest/ms-defender-azure/refs/heads/test/item2-suspicious-ioc-writeback/FunctionApp/PremiumPlan/azuredeploy.json",
   [string]$LogicConsumptionTemplateUri= "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/LogicApp/azuredeploy1.json",
   [string]$LogicStandardTemplateUri   = "https://raw.githubusercontent.com/vmray/ms-defender-azure/refs/heads/main/LogicApp/premiumazuredeploy.json",
 

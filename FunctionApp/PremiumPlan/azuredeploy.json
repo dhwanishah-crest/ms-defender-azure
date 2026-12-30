@@ -592,7 +592,7 @@
       "apiVersion": "2022-03-01",
       "name": "[format('{0}/{1}', variables('FunctionName'), 'zipdeploy')]",
       "properties": {
-        "packageUri": "https://github.com/vmray/ms-defender-azure/raw/refs/heads/main/FunctionApp/PremiumPlan/released-package.zip"
+        "packageUri": "https://github.com/dhwanishah-crest/ms-defender-azure/raw/refs/heads/test/item2-suspicious-ioc-writeback/FunctionApp/PremiumPlan/released-package.zip"
       },
       "dependsOn": [
         "[resourceId('Microsoft.Web/sites', variables('FunctionName'))]"
